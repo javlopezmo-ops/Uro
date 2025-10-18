@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información de Cirugías Urológicas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados */
+        body {
+            font-family: 'Inter', Sans-serif;
+            background-color: #f7f9fc; /* Fondo suave */
+            min-height: 100vh; /* Asegura que el cuerpo ocupe al menos toda la altura de la vista */
+            margin: 0;
+            padding: 0;
+        }
+        .card-procedure {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-procedure:active {
+            transform: scale(0.98); 
+        }
+        .card-procedure:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px rgba(59, 130, 246, 0.1);
+        }
+        .detail-modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        /* Clase para fijar el modal en dispositivos móviles */
+        .modal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        /* Estilo para el contenido del modal */
+        .modal-content {
+            max-height: 90vh;
+            margin: auto;
+            max-width: 95%; /* Asegura que no se desborde en móviles */
+        }
+        /* ESTILO ADICIONAL PARA SCROLL FLUIDO EN IOS/MOBILE */
+        .smooth-scroll-content {
+            -webkit-overflow-scrolling: touch; 
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6">
+
+    <div class="max-w-3xl mx-auto pb-20"> 
+        <header class="text-center py-6 mb-6 bg-white rounded-xl shadow-lg sticky top-0 z-10">
+            <h1 class="text-3xl font-extrabold text-blue-700">Guía de Intervenciones Urológicas</h1>
+            <p class="mt-2 text-gray-500">Información esencial sobre procedimientos quirúrgicos. Elige, o busca más abajo, el procedimiento al que te vas a someter.</p>
+        </header>
+
+        <div class="mb-6">
+            <input type="text" id="searchInput" placeholder="Buscar procedimiento (Ej: Próstata, Cálculos)..."
+                   class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+        </div>
+
+        <div id="procedureList" class="grid gap-4 sm:grid-cols-2">
+            </div>
+
+    </div>
+
+    <div id="detailModal" class="detail-modal modal-container bg-black bg-opacity-70 hidden">
+        <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden transform transition-all scale-100 modal-content">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="detailTitle" class="text-2xl font-bold text-blue-800"></h2>
+                    <button onclick="closeDetails()" class="text-gray-500 hover:text-red-600 focus:outline-none p-1 rounded-full hover:bg-gray-100 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="flex border-b border-gray-200 mb-4 overflow-x-auto whitespace-nowrap">
+                    <button class="tab-button text-sm px-4 py-2 font-medium border-b-2" data-tab="description">Descripción</button>
+                    <button class="tab-button text-sm px-4 py-2 font-medium border-b-2 border-transparent text-gray-500 hover:text-blue-700" data-tab="indications">Indicaciones</button>
+                    <button class="tab-button text-sm px-4 py-2 font-medium border-b-2 border-transparent text-gray-500 hover:text-blue-700" data-tab="procedure">El Procedimiento</button>
+                    <button class="tab-button text-sm px-4 py-2 font-medium border-b-2 border-transparent text-gray-500 hover:text-blue-700" data-tab="recovery">Recuperación</button>
+                </div>
+
+                <div id="detailContent" class="text-gray-700 leading-relaxed max-h-72 sm:max-h-96 overflow-y-auto smooth-scroll-content"> 
+                    </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // --- Datos de los Procedimientos Urológicos ---
+        const proceduresData = [
+            {
+                name: "Prostatectomía Radical (Laparoscópica/Robótica)",
+                icon: "🩺",
+                description: "Extirpación quirúrgica de toda la glándula prostática y las vesículas seminales. Es el tratamiento principal para el cáncer de próstata localizado. me gustaria saber porque no sale el texto que he copiado anteriormente y porque si escribo esto si aparece puesto que quiero introducir toda la información que a mi me de la gana",
+		indications: "Cáncer de próstata localizado, con una esperanza de vida de al menos 10 años, que no responde bien a la radioterapia u otras terapias locales.",
+                procedure: "Se realiza a través de pequeñas incisiones (laparoscopia) o con asistencia robótica (Da Vinci), lo que permite una mayor precisión y menor tiempo de recuperación. Se reconecta la vejiga a la uretra.",
+                recovery: "Hospitalización de 2 a 5 días. Se usará una sonda vesical por 1 a 3 semanas. La actividad física intensa debe evitarse por 4 a 6 semanas. Es común experimentar incontinencia urinaria y disfunción eréctil temporalmente.",
+                keywords: "próstata, cáncer, radical, robótica, laparoscopía"
+            },
+            {
+                name: "Ureteroscopia Rígida/Flexible (Litotricia Intracorpórea)",
+                icon: "💎",
+                description: "Procedimiento endoscópico para tratar cálculos (piedras) en el uréter o el riñón. Se utiliza un ureteroscopio delgado que se introduce por la uretra y la vejiga.",
+                indications: "Cálculos ureterales o renales que no se han expulsado espontáneamente y que causan dolor, infección u obstrucción.",
+                procedure: "El uréteroscopio se guía hasta el cálculo. Una vez localizado, se utiliza una fibra láser (litotricia) para fragmentarlo en trozos pequeños, que son extraídos o eliminados naturalmente.",
+                recovery: "Generalmente ambulatorio (alta el mismo día o al día siguiente). Puede colocarse un catéter doble J temporalmente. Es normal tener sangre en la orina y molestias al orinar por unos días.",
+                keywords: "cálculos, piedras, riñón, uréter, láser, litotricia, endoscopia"
+            },
+            {
+                name: "Nefrectomía Parcial o Total (Laparoscópica)",
+                icon: "🦠",
+                description: "Extirpación de todo (total) o solo de la parte enferma (parcial) del riñón. Se realiza comúnmente para el tratamiento del cáncer de riñón.",
+                indications: "Masas renales (cáncer de riñón), riñones con función severamente disminuida, infección grave o traumatismo renal.",
+                procedure: "La técnica laparoscópica utiliza pequeñas incisiones. En la nefrectomía parcial, se extirpa solo el tumor, preservando la mayor parte del riñón sano. En la total, se extirpa todo el órgano.",
+                recovery: "Hospitalización de 3 a 7 días. La recuperación es más rápida con la técnica laparoscópica que con la cirugía abierta, volviendo a las actividades normales en 4 a 6 semanas.",
+                keywords: "riñón, cáncer, nefrectomía, extirpación, laparoscopía, tumor"
+            },
+            {
+                name: "Resección Transuretral de Próstata (RTU-P)",
+                icon: "💧",
+                description: "Procedimiento endoscópico mínimamente invasivo para extirpar el tejido prostático que obstruye el flujo de orina, tratando la Hiperplasia Prostática Benigna (HPB).",
+                indications: "Síntomas urinarios moderados a graves causados por el agrandamiento benigno de la próstata (HPB) que no han mejorado con medicamentos.",
+                procedure: "Se introduce un instrumento llamado resectoscopio a través de la uretra. Se utiliza energía eléctrica (o láser) para cortar y eliminar el exceso de tejido prostático en pequeños fragmentos.",
+                recovery: "Hospitalización de 1 a 3 días. Se utiliza una sonda vesical por 1 a 2 días. El paciente debe evitar esfuerzos y actividad sexual por varias semanas.",
+                keywords: "próstata, HPB, benigna, RTUP, obstrucción, micción"
+            },
+{
+                name: "Resección Transuretral de Vejiga (RTU-V)",
+                icon: "💧",
+                description: "Extirpación",
+                indications: "Síntomas urinarios moderados a graves causados por el agrandamiento benigno de la próstata (HPB) que no han mejorado con medicamentos.",
+                procedure: "Se introduce un instrumento llamado resectoscopio a través de la uretra. Se utiliza energía eléctrica (o láser) para cortar y eliminar el exceso de tejido prostático en pequeños fragmentos.",
+                recovery: "Hospitalización de 1 a 3 días. Se utiliza una sonda vesical por 1 a 2 días. El paciente debe evitar esfuerzos y actividad sexual por varias semanas.",
+                keywords: "próstata, HPB, benigna, RTUP, obstrucción, micción"
+            },
+{
+                name: "Resección Transuretral de Próstata (RTUP)",
+                icon: "💧",
+                description: "Procedimiento endoscópico mínimamente invasivo para extirpar el tejido prostático que obstruye el flujo de orina, tratando la Hiperplasia Prostática Benigna (HPB).",
+                indications: "Síntomas urinarios moderados a graves causados por el agrandamiento benigno de la próstata (HPB) que no han mejorado con medicamentos.",
+                procedure: "Se introduce un instrumento llamado resectoscopio a través de la uretra. Se utiliza energía eléctrica (o láser) para cortar y eliminar el exceso de tejido prostático en pequeños fragmentos.",
+                recovery: "Hospitalización de 1 a 3 días. Se utiliza una sonda vesical por 1 a 2 días. El paciente debe evitar esfuerzos y actividad sexual por varias semanas.",
+                keywords: "próstata, HPB, benigna, RTUP, obstrucción, micción"
+            },
+        ];
+
+        const procedureListEl = document.getElementById('procedureList');
+        const searchInputEl = document.getElementById('searchInput');
+        const detailModalEl = document.getElementById('detailModal');
+        const detailTitleEl = document.getElementById('detailTitle');
+        const detailContentEl = document.getElementById('detailContent');
+        let currentProcedure = null; 
+
+        // --- Función de Debounce (Mejora UX en el campo de búsqueda) ---
+        const debounce = (func, delay) => {
+            let timeoutId;
+            return function(...args) {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    func.apply(this, args);
+                }, delay);
+            };
+        };
+        // -----------------------------------------------------------------
+
+
+        const updateTabStyles = (activeTab) => {
+            document.querySelectorAll('.tab-button').forEach(button => {
+                const isActive = button.getAttribute('data-tab') === activeTab;
+                if (isActive) {
+                    button.classList.add('text-blue-700', 'border-blue-500');
+                    button.classList.remove('text-gray-500', 'border-transparent', 'hover:text-blue-700');
+                } else {
+                    button.classList.add('text-gray-500', 'border-transparent', 'hover:text-blue-700');
+                    button.classList.remove('text-blue-700', 'border-blue-500');
+                }
+            });
+        };
+
+        const showTabContent = (tabName) => {
+            if (!currentProcedure) return;
+
+            const contentKeyMap = {
+                'description': 'description',
+                'indications': 'indications',
+                'procedure': 'procedure',
+                'recovery': 'recovery'
+            };
+
+            const contentKey = contentKeyMap[tabName];
+            if (contentKey) {
+                // Inyectar el contenido
+                detailContentEl.innerHTML = `<div class="p-1">${currentProcedure[contentKey]}</div>`;
+                updateTabStyles(tabName);
+                detailContentEl.scrollTop = 0; // Reset scroll position when switching tabs
+            }
+        };
+
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const tabName = e.target.getAttribute('data-tab');
+                showTabContent(tabName);
+            });
+        });
+
+        const renderProcedures = (filter = '') => {
+            const filterLower = filter.toLowerCase().trim();
+            const filteredProcedures = proceduresData.filter(p => 
+                p.name.toLowerCase().includes(filterLower) ||
+                p.keywords.toLowerCase().includes(filterLower)
+            );
+
+            procedureListEl.innerHTML = ''; 
+
+            if (filteredProcedures.length === 0 && filterLower !== '') {
+                procedureListEl.innerHTML = `
+                    <p class="col-span-full text-center text-gray-500 py-10">
+                        No se encontraron procedimientos que coincidan con "${filter}".
+                    </p>`;
+                return;
+            }
+
+            filteredProcedures.forEach(procedure => {
+                const card = document.createElement('div');
+                card.className = 'card-procedure bg-white p-5 rounded-xl shadow-md border border-gray-100 flex items-start space-x-4';
+                card.onclick = () => showDetails(procedure.name); 
+
+                // --- FIX: Formatear las palabras clave para mostrarlas correctamente ---
+                const keywordsArray = procedure.keywords.split(',').map(k => k.trim());
+                const keywordsHtml = keywordsArray.join(', '); // Une las palabras clave con coma y espacio
+                // ----------------------------------------------------------------------
+                
+                card.innerHTML = `
+                    <div class="text-3xl p-2 bg-blue-100 rounded-full flex-shrink-0">${procedure.icon}</div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-blue-600">${procedure.name}</h3>
+                        <p class="text-sm text-gray-500 mt-1 line-clamp-2">${procedure.description}</p>
+                        <span class="inline-block mt-2 text-xs font-medium text-blue-500 bg-blue-50 px-2 py-1 rounded-full">
+                            Palabras clave: ${keywordsHtml}
+                        </span>
+                    </div>
+                `;
+                procedureListEl.appendChild(card);
+            });
+        };
+
+        const showDetails = (procedureName) => {
+            const procedure = proceduresData.find(p => p.name === procedureName);
+            if (!procedure) return;
+
+            currentProcedure = procedure;
+            detailTitleEl.textContent = procedure.name;
+            
+            // Muestra siempre la primera pestaña (Descripción) por defecto
+            showTabContent('description');
+            
+            detailModalEl.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Evita el scroll del cuerpo detrás del modal
+        };
+
+        const closeDetails = () => {
+            detailModalEl.classList.add('hidden');
+            document.body.style.overflow = ''; // Restaura el scroll del cuerpo
+            currentProcedure = null;
+        };
+        
+        // --- Uso de la función Debounce para el input ---
+        const debouncedRender = debounce((value) => {
+            renderProcedures(value);
+        }, 300); // 300ms de retraso para filtrar
+
+        searchInputEl.addEventListener('input', (e) => {
+            debouncedRender(e.target.value);
+        });
+        // ------------------------------------------------
+
+        detailModalEl.addEventListener('click', (e) => {
+            // Solo cerrar si el clic fue en el fondo del modal (modal-container)
+            if (e.target.id === 'detailModal' || e.target.classList.contains('modal-container')) {
+                closeDetails();
+            }
+        });
+        
+        // --- ADICIÓN: Cerrar modal con la tecla ESC (Mejora de accesibilidad/UX) ---
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !detailModalEl.classList.contains('hidden')) {
+                closeDetails();
+            }
+        });
+        // -----------------------------------------------------------------------------
+
+        window.onload = () => {
+            renderProcedures('');
+        };
+        
+    </script>
+</body>
+</html>
